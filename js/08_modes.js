@@ -2,18 +2,24 @@
 /* ===== 08 modes & controls ===== */
 const INPUT = { ptrs: new Map(), keys: {}, lastTap: 0, lastTapXY: [0, 0], joy: null };
 const OBS = { t: [0, 20, 0], d: 820, yaw: 0.35, pitch: -0.42, vy: 0, vp: 0, anim: null };
-const EXP = { pos: [199, 3.7, 186], vel: [0, 0, 0], yaw: Math.PI, pitch: -0.05, state: 'walk', move: [0, 0], vert: 0, run: false, bubT: 0, diving: null, ascend: false, bob: 0 };
+const EXP = { pos: [54, 3.7, 108], vel: [0, 0, 0], yaw: -1.235, pitch: -0.05, state: 'walk', move: [0, 0], vert: 0, run: false, bubT: 0, diving: null, ascend: false, bob: 0 };
 const PRESETS = {
   all: { t: [-20, 25, -20], d: 820, yaw: 0.35, pitch: -0.42 }, dong: { t: [175, 35, 80], d: 270, yaw: -0.75, pitch: -0.36 },
   seo: { t: [-235, 60, -90], d: 340, yaw: 0.95, pitch: -0.3 }, top: { t: [-20, 0, -30], d: 980, yaw: 0, pitch: -1.5 }, under: { t: [18, -9, 112], d: 22, yaw: -2.6, pitch: -0.2 }
 };
 function obsFly(p, dur = 1.6) { OBS.anim = { from: { t: OBS.t.slice(), d: OBS.d, yaw: OBS.yaw, pitch: OBS.pitch }, to: p, k: 0, dur }; OBS.vy = OBS.vp = 0; }
+function lifeTourActive(){ return MODE.cur==='tour' && TOUR.course==='life' && TOUR.subject && TOUR.arrived; }
 function obsApply() {
   const c = R.cam; c.yaw = OBS.yaw; c.pitch = OBS.pitch; camBasis();
   c.pos = V3.sub(OBS.t, V3.mul(c.fwd, OBS.d));
-  const g = TER.heightAt(c.pos[0], c.pos[2]) + 2;
+  const g = TER.heightAt(c.pos[0], c.pos[2]) + (lifeTourActive()?Math.min(.45,OBS.d*.16):2);
   if (c.pos[1] < g) c.pos[1] = g;
-  c.near = clamp(OBS.d * 0.004, 0.15, 2.5); c.fov = 55 * Math.PI / 180;
+  if(lifeTourActive()){
+    if(isDrySubject(TOUR.target))clearOfSea(c.pos,TOUR.target.kind==='gullsit'?TOUR.target.sub[TOUR.subject.index]:null);
+    const dir=V3.sub(OBS.t,c.pos);
+    c.pitch=Math.atan2(dir[1],Math.hypot(dir[0],dir[2]))-.119;
+  }
+  c.near = clamp(OBS.d * 0.004, lifeTourActive()?.035:.15, 2.5); c.fov = 55 * Math.PI / 180;
 }
 function obsUpdate(dt) {
   if (OBS.anim) {
@@ -25,7 +31,7 @@ function obsUpdate(dt) {
     const f = Math.pow(0.0025, dt); OBS.vy *= f; OBS.vp *= f;
     if (!INPUT.ptrs.size && (UI.autoRotate || (MODE.cur === 'tour' && TOUR.spin))) OBS.yaw += dt * (MODE.cur === 'tour' ? 0.025 : 0.035);
   }
-  OBS.d = clamp(OBS.d, 6, 1600);
+  OBS.d = clamp(OBS.d, lifeTourActive()?.32:6, 1600);
   obsApply();
 }
 function obsPan(dx, dy) {
@@ -34,7 +40,7 @@ function obsPan(dx, dy) {
   OBS.t[0] = clamp(OBS.t[0], -700, 700); OBS.t[2] = clamp(OBS.t[2], -700, 700);
 }
 function obsZoom(f, sx, sy) {
-  OBS.anim = null; const nd = clamp(OBS.d * f, 6, 1600);
+  OBS.anim = null; const nd = clamp(OBS.d * f, lifeTourActive()?.32:6, 1600);
   if (sx !== undefined && f < 1) { const hit = worldHit(sx, sy); if (hit) OBS.t = V3.lerp(OBS.t, hit, (1 - nd / OBS.d) * 0.9); }
   OBS.d = nd;
 }
@@ -50,7 +56,7 @@ function worldHit(sx, sy, withWater = true) {
 /* ---------- explorer ---------- */
 function expEyeY() { const s = EXP.state; return s === 'walk' || s === 'fall' ? 1.6 : s === 'trans' ? 1.3 : s === 'float' ? 0.3 : 0; }
 function stampAt(x, z) { const i = Math.round((x - TER.X0) / TER.C), j = Math.round((z - TER.Z0) / TER.C); if (i < 0 || j < 0 || i >= TER.W || j >= TER.D) return -99; return TER.ST[j * TER.W + i]; }
-const DOCK = { boat: [208, 205, 0], quay: [199, 186] };
+const DOCK = { boat: [37, 106, Math.PI / 2], quay: [54, 108], house: [-121, 0, 47] };   // 선착장에 서면 서도 주민숙소가 마주 보여요
 const yawTo = (from, to) => Math.atan2(to[0] - from[0], -(to[2] - from[2]));
 const inBounds = (x, z, m = 20) => x > TER.X0 + m && z > TER.Z0 + m && x < TER.X0 + TER.SIZE_X - m && z < TER.Z0 + TER.SIZE_Z - m;
 function findBoat(create) {
@@ -126,7 +132,7 @@ function expUpdate(dt) {
   } else if (E.state === 'walk') {
     const climb = E.climb, sp = climb ? (run ? 3.4 : 2.1) : (run ? 7 : 3.4), step = sp * dt;
     const nx = E.pos[0] + (fw[0] * mz + rt[0] * mx) * step, nz = E.pos[2] + (fw[2] * mz + rt[2] * mx) * step;
-    const ng = TER.heightAt(nx, nz), rise = ng - g, ok = (climb || rise < 1.2 * step + 0.08) && stampAt(nx, nz) < 2 && inBounds(nx, nz);
+    const ng = TER.heightAt(nx, nz), rise = ng - g, ok = (climb || rise < 1.2 * step + 0.08 || (rise < 4.2 * step + 0.1 && TER.onStairs(nx, nz))) && stampAt(nx, nz) < 2 && inBounds(nx, nz);   // 계단길에서는 가파른 곳도 걸어 올라가요
     if (ok && (mx || mz)) { E.pos[0] = nx; E.pos[2] = nz; E.blockT = 0; }
     else if ((mx || mz) && rise > 0 && !climb) {
       E.blockT = (E.blockT || 0) + dt;
@@ -219,8 +225,8 @@ function expSwim() {
 }
 function expGoQuay() {
   const E = EXP; if (E.state === 'boat') { AUDIO.engine(false); }
-  const q = [DOCK.quay[0], TER.heightAt(DOCK.quay[0], DOCK.quay[1]), DOCK.quay[1]];
-  expTransit(q, { arc: 18, face: Math.PI, then: () => { EXP.state = 'walk'; UI.toast('선착장에 도착했어요 ⚓'); } });
+  const q = [DOCK.quay[0], groundY(DOCK.quay[0], DOCK.quay[1]), DOCK.quay[1]];
+  expTransit(q, { arc: 18, face: yawTo(q, DOCK.house), then: () => { EXP.state = 'walk'; UI.toast('선착장에 도착했어요 ⚓ 바다 건너 주민숙소가 보여요. 계단길을 따라 경비대까지 올라가 볼까요?'); } });
 }
 /* ---------- boat ---------- */
 function boatBoard() {
@@ -297,19 +303,28 @@ const FOCUS = {
     const c = R.cam; this.from = { pos: c.pos.slice(), yaw: c.yaw, pitch: c.pitch, fov: c.fov, near: c.near };
     this.target = target; this.info = info; this.e = target.e || null; this.k = 0; this.active = true; this.closing = false; this.orbit = 0;
     if (this.e) { this.e.frozen = true; this.e.ft = R.time; SCN.sel = MODE.cur === 'dev' ? SCN.sel : null; }
-    const fc = elemOrPoint(target); this.c = fc.c; this.r = fc.r;
+    const subject = natureView(this.e,target.sub);
+    const fc = subject || elemOrPoint(target); this.c = fc.c; this.r = fc.r;
     let dir = V3.sub(this.from.pos, this.c); dir[1] = 0; if (V3.len(dir) < 0.01) dir = [0, 0, 1]; dir = V3.norm(dir);
     const dist = this.r * (this.r > 6 ? 3.1 : 2.6) + 1.4;
     this.base = { dir, dist, elev: this.c[1] < -0.5 ? 0.12 : 0.32 };
+    if(subject)this.base={dir:subject.dir,dist:subject.d,elev:subject.elev,nature:true,perch:this.e.kind==='gullsit'?this.e.sub[subject.index]:null};
     R.focus.c = this.c; R.focus.r = this.r * 1.3;
     document.body.classList.add('focusing'); UI.showDetail(info, this.e); AUDIO.focus();
   },
   pose(orbit) {
     const b = this.base, a = orbit, d = [b.dir[0] * Math.cos(a) - b.dir[2] * Math.sin(a), 0, b.dir[0] * Math.sin(a) + b.dir[2] * Math.cos(a)];
     let p = V3.add(this.c, [d[0] * b.dist * Math.cos(b.elev), b.dist * Math.sin(b.elev), d[2] * b.dist * Math.cos(b.elev)]);
-    const g = TER.heightAt(p[0], p[2]); if (p[1] < g + 1) p[1] = g + 1;
-    if (this.c[1] < -0.5) p[1] = Math.min(p[1], -1.2); else if (p[1] < 1.5 && TER.heightAt(p[0], p[2]) < 0) p[1] = 1.5;
+    const g = TER.heightAt(p[0], p[2])+(b.nature?Math.min(.28,b.dist*.18):1); if (p[1] < g) p[1] = g;
+    if(isDrySubject(this.e))clearOfSea(p,b.perch);
+    else if (this.c[1] < -0.5) p[1] = Math.max(g,Math.min(p[1], b.nature?-.48:-1.2));
+    else if (!b.nature && p[1] < 1.5 && TER.heightAt(p[0],p[2])<0) p[1]=1.5;
     const look = V3.sub(V3.sub(this.c, [0, b.dist * 0.2, 0]), p), yaw = Math.atan2(look[0], -look[2]), pitch = Math.atan2(look[1], Math.hypot(look[0], look[2]));
+    if(b.nature){
+      const v=V3.sub(this.c,p), angle=Math.atan2(v[1],Math.hypot(v[0],v[2]));
+      const inset=Math.min(.46,($('#detail')?.offsetHeight||0)/innerHeight);
+      return {pos:p,yaw,pitch:angle-Math.atan((inset-.07)*Math.tan(21*Math.PI/180))};
+    }
     return { pos: p, yaw, pitch };
   },
   update(dt) {
@@ -355,6 +370,7 @@ function placeY(kind, p) {
   return g;
 }
 function devPlace(kind, p) {
+  const anchor = kindAnchor(kind); if (anchor) p = anchor;   // 계단길·케이블은 정해진 길 위에만 놓여요
   const k = KINDS[kind], g = TER.heightAt(p[0], p[2]);
   if ((k.place === 'seabed' || k.place === 'water') && g > -1.5) { UI.toast(k.name + '은(는) 바닷속에 놓아 주세요'); AUDIO.nope(); return; }
   if (k.place === 'ground' && g < 0.3 && k.beh !== 'static') { UI.toast(k.name + '은(는) 땅 위에 놓아 주세요'); AUDIO.nope(); return; }
@@ -364,6 +380,7 @@ function devPlace(kind, p) {
 }
 function devMoveSel(p) {
   const e = SCN.sel; if (!e) return; const k = KINDS[e.kind];
+  if(k.beh==='patch'&&k.place==='ground'&&Math.min(groundY(p[0],p[2]),surfaceSample(p[0],p[2]).y)<.4)return;
   e.x = p[0]; e.z = p[2]; if (k.place !== 'water' && k.place !== 'air') e.y = placeY(e.kind, p); else if (k.place === 'water') e.y = Math.max(Math.min(e.y, -1), TER.heightAt(e.x, e.z) + 1.5);
   layoutElem(e); if (k.beh === 'rock') stampRocks();
 }
@@ -380,7 +397,7 @@ const MODE = {
     if (FOCUS.active) FOCUS.restore(true);
     const prev = this.cur; this.cur = m; SCN.sel = null; R.brush[3] = 0;
     document.body.classList.remove('m-observer', 'm-explorer', 'm-dev', 'm-quiz', 'm-tour', 'm-game'); document.body.classList.add('m-' + m);
-    if (m === 'explorer' && prev !== 'explorer') { if (!EXP.placed) { expTeleport([199, TER.heightAt(199, 186), 186], Math.PI); EXP.placed = true; } UI.toast('탐험가 모드: 움직여 보고, 궁금한 것을 눌러 보세요!'); }
+    if (m === 'explorer' && prev !== 'explorer') { if (!EXP.placed) { expTeleport([DOCK.quay[0], groundY(DOCK.quay[0], DOCK.quay[1]), DOCK.quay[1]], yawTo([DOCK.quay[0], 0, DOCK.quay[1]], DOCK.house)); EXP.placed = true; } UI.toast('탐험가 모드: 움직여 보고, 궁금한 것을 눌러 보세요!'); }
     if (prev === 'tour' && m !== 'tour') TOUR.close();
     if (prev === 'game' && m !== 'game') GAME.close();
     if (m === 'game') GAME.open();
@@ -393,7 +410,7 @@ const MODE = {
   update(dt) {
     if (FOCUS.active) { if (this.cur === 'explorer') { /* keep player still */ } return; }
     if (this.cur === 'game') { GAME.update(dt); return; }
-    if (this.cur === 'explorer') expUpdate(dt); else if (this.cur === 'tour' && TOUR.fly) TOUR.update(dt); else { obsUpdate(dt); if (this.cur === 'tour') TOUR.follow(dt); }
+    if (this.cur === 'explorer') expUpdate(dt); else if (this.cur === 'tour' && TOUR.fly) TOUR.update(dt); else { if (this.cur === 'tour') TOUR.follow(dt); obsUpdate(dt); }
     if (this.cur === 'dev' && DEV.sculpting && DEV.lastP) devSculpt(DEV.lastP, dt);
   }
 };

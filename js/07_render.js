@@ -66,7 +66,8 @@ function initGL(canvas) {
   GLX.buffer(rr); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(1, 1); gl.bindVertexArray(null);
 }
 function bindSamplers() {
-  const T = R.tex; const units = [[TER.tex, 'uHeight'], [T.texCaustic, 'uCaustic'], [T.texNoise, 'uNoise'], [T.texRock, 'uRockN'], [T.texSky, 'uSky'], [T.texWater, 'uWaterTex'], [ATLAS.tex, 'uTex']];
+  const T = R.tex; if(!T.cliff)T.cliff=makeCliffTexture(R.quality);
+  const units = [[TER.tex, 'uHeight'], [T.texCaustic, 'uCaustic'], [T.texNoise, 'uNoise'], [T.texRock, 'uRockN'], [T.texSky, 'uSky'], [T.texWater, 'uWaterTex'], [ATLAS.tex, 'uTex'], [T.cliff,'uCliff']];
   R.units = units.map(u => u[0]);
   units.forEach(([t], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); });
   for (const p of Object.values(R.P)) { gl.useProgram(p.p); units.forEach(([, n], i) => { if (p.u[n]) gl.uniform1i(p.u[n], i); }); }
@@ -149,20 +150,38 @@ function drawScene() {
   gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.depthMask(true); gl.disable(gl.BLEND); gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK);
   // terrain
   let p = R.P.terrain; gl.useProgram(p.p); setCommon(p); gl.uniform4fv(p.u.uBrush, R.brush);
+  gl.uniform1i(p.u.uBlobCount,DETAILS.count);
+  gl.uniform4fv(p.u.uBlob,DETAILS.shadows);gl.uniform4fv(p.u.uAxis,DETAILS.axes);
   gl.bindVertexArray(TER.vao); gl.drawElements(gl.TRIANGLES, TER.count, gl.UNSIGNED_INT, 0);
   gl.bindVertexArray(TER.deepVao); gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
   // opaque objects
   p = R.P.obj; gl.useProgram(p.p); setCommon(p);
+  gl.uniform1i(p.u.uBlobCount,DETAILS.count);
+  gl.uniform4fv(p.u.uBlob,DETAILS.shadows);gl.uniform4fv(p.u.uAxis,DETAILS.axes);
   const drawKinds = (translucent) => {
     for (const [id, m] of Object.entries(SCN.meshes)) {
-      if (!m.n) continue; const k = KINDS[id]; if ((k.mat === 2) !== translucent) continue;
+      if (!m.n && !m.fine?.n) continue; const k = KINDS[id]; if ((k.mat === 2) !== translucent) continue;
+      const bird=id==='gull'?1:id==='gullsit'?2:id==='petrel'?3:id==='egret'?4:0;
+      gl.uniform1i(p.u.uDeck,id==='quay'?1:0);
+      gl.uniform1i(p.u.uBird,bird);
       gl.uniform1i(p.u.uAnim, k.anim); gl.uniform4fv(p.u.uAnimP, k.animP); gl.uniform1f(p.u.uSkirt, k.skirt); gl.uniform1i(p.u.uMat, k.mat);
-      gl.uniform1f(p.u.uTwoSided, k.two || k.mat === 2 ? 1 : 0); gl.uniform1f(p.u.uEmis, k.emis); gl.uniform1f(p.u.uAlpha, k.alpha); gl.uniform1f(p.u.uGloss, k.gloss);
-      if (k.two || k.mat === 2) gl.disable(gl.CULL_FACE); else gl.enable(gl.CULL_FACE);
-      gl.bindVertexArray(m.vao); gl.drawElementsInstanced(gl.TRIANGLES, m.count, m.itype, 0, m.n);
+      gl.uniform1f(p.u.uTwoSided, bird || k.two || k.mat === 2 ? 1 : 0); gl.uniform1f(p.u.uEmis, k.emis); gl.uniform1f(p.u.uAlpha, k.alpha); gl.uniform1f(p.u.uGloss, k.gloss);
+      if (bird || k.two || k.mat === 2) gl.disable(gl.CULL_FACE); else gl.enable(gl.CULL_FACE);
+      if(m.n){gl.bindVertexArray(m.vao); gl.drawElementsInstanced(gl.TRIANGLES,m.count,m.itype,0,m.n);}
+      const f=m.fine;
+      if(f&&f.n){gl.bindVertexArray(f.vao);gl.drawElementsInstanced(gl.TRIANGLES,f.count,f.itype,0,f.n);}
     }
   };
   drawKinds(false);
+  gl.uniform1i(p.u.uBird,0);gl.uniform1i(p.u.uDeck,0);
+  for(const m of [DETAILS.grit,DETAILS.tufts]){
+    if(!m.n)continue;
+    const grass=m===DETAILS.tufts;
+    gl.uniform1i(p.u.uMat,0);gl.uniform1f(p.u.uSkirt,0);gl.uniform1f(p.u.uGloss,grass?.018:.09);
+    gl.uniform1f(p.u.uTwoSided,0);gl.uniform1i(p.u.uAnim,grass?3:0);
+    gl.uniform4f(p.u.uAnimP,1.1,.034,0,0);gl.enable(gl.CULL_FACE);gl.bindVertexArray(m.vao);
+    gl.drawElementsInstanced(gl.TRIANGLES,m.count,m.itype,0,m.n);
+  }
   // sky
   gl.enable(gl.CULL_FACE); gl.disable(gl.CULL_FACE);
   p = R.P.sky; gl.useProgram(p.p); setCommon(p);

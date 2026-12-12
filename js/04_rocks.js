@@ -36,7 +36,10 @@ function rockSDF(shape, seed) {
     const n = fbm3(x * 0.13 + so, y * 0.17, z * 0.13 - so);
     d += (n - 0.5) * 3.0;
     d += (Math.abs(vnoise3(x * 0.42 + so, y * 0.5, z * 0.42) * 2 - 1) - 0.45) * 0.7;
-    d += Math.sin(y * 1.6 + n * 5) * 0.16;
+    const bed=y*1.64+x*.19-z*.09+n*4.1;
+    const fissure=Math.abs(vnoise3(x*.24+so,y*.056,z*.25)-.5);
+    d+=Math.sin(bed)*.19+smooth(.11,.008,fissure)*.62-.18;
+    d+=smooth(.96,1,Math.cos(bed*.66))*.19;
     return Math.max(d, -(y + 19));
   };
 }
@@ -84,7 +87,7 @@ function buildRockMesh(shape, seed, quality) {
   const S = ROCK_SHAPES[shape], sdf = rockSDF(shape, seed), b = S.b;
   const bmin = [b[0] - 3, -20, -b[2] - 3], bmax = [-b[0] + 3, b[1] + 3, b[2] + 3];
   const ext = Math.max(bmax[0] - bmin[0], bmax[1] - bmin[1], bmax[2] - bmin[2]);
-  const cell = clamp(ext / (quality === 'low' ? 30 : quality === 'mid' ? 40 : 52), 0.6, 2.2);
+  const cell = clamp(ext / (quality === 'low' ? 30 : quality === 'mid' ? 44 : 62), 0.6, 2.2);
   const { pos, idx } = surfaceNets(sdf, bmin, bmax, cell);
   const n = pos.length / 3, nrm = new Float32Array(n * 3), col = new Uint8Array(n * 4), e = cell * 0.5;
   for (let i = 0; i < n; i++) {

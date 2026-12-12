@@ -4,20 +4,22 @@ const yawFrom = (ux, uz) => Math.atan2(-ux, uz);   // camera placed toward (ux,u
 const TOUR_STOPS = [
   { place: '독도 전체', title: '독도에 오신 걸 환영해요!', t: [-20, 25, -20], d: 760, yaw: yawFrom(0.45, 0.9), pitch: -0.42,
     text: '안녕하세요! 저는 옛날 독도 바다에서 살던 강치예요. 오늘은 제가 여러분의 독도 관광 가이드! 독도는 동도와 서도, 그리고 89개의 작은 부속 섬으로 이루어져 있어요. 오른쪽 아래 ▶ 버튼을 누르면 다음 장소로 슝 날아가요!' },
-  { place: '동도', title: '독도 선착장', t: [200, 4, 189], d: 62, yaw: yawFrom(0.35, 0.94), pitch: -0.3, see: 'quay',
-    text: '독도를 찾는 사람들은 울릉도에서 배를 타고 와서 바로 이 선착장에 내려요. 파도가 높은 날에는 배가 닿을 수 없어서, 독도 땅을 밟는 건 행운이라고들 해요.' },
+  { place: '동도 서쪽 바닷가', title: '독도 선착장', t: [58, 6, 106], d: 78, yaw: yawFrom(-0.82, 0.57), pitch: -0.24, see: 'quay',
+    text: '독도를 찾는 사람들은 울릉도에서 배를 타고 와서 동도 서쪽의 이 선착장에 내려요. 선착장에 서서 바다 건너를 바라보면 서도의 주민숙소가 마주 보여요. 파도가 높은 날에는 배가 닿을 수 없어서, 독도 땅을 밟는 건 행운이라고들 해요.' },
+  { place: '동도 선착장 → 경비대', title: '계단길과 물자 운반 케이블', t: [128, 48, 86], d: 200, yaw: yawFrom(-0.62, 0.78), pitch: -0.42, see: 'stairs',
+    text: '선착장에서 동도 위쪽 독도경비대 숙소까지 꼬불꼬불한 계단길이 이어져 있어요. 그 옆으로는 굵은 쇠줄을 걸어 놓은 케이블(삭도)이 있어서, 쌀이나 물 같은 무거운 짐을 운반차에 실어 끌어올려요. 주황색 운반차가 오르내리는 모습을 찾아보세요!' },
   { place: '동도 꼭대기', title: '독도 등대와 독도경비대', t: [232, null, 16], yo: 8, d: 85, yaw: yawFrom(0.9, 0.45), pitch: -0.35, see: 'light',
     text: '동도 위쪽에는 밤바다의 길잡이 독도 등대와, 독도를 지키는 경비대가 있어요. 등대는 1954년에 처음 불을 밝혔어요. 경비대원들은 24시간 교대로 독도를 지켜요.' },
-  { place: '동도', title: '한국령 각석문과 우체통', t: [202, null, 43], yo: 2, d: 26, yaw: yawFrom(-0.25, 0.97), pitch: -0.55, see: 'inscr',
-    text: '바위에 새긴 韓國領(한국령) 글자가 보이나요? 1954년 독도의용수비대가 한국 땅이라는 뜻으로 새겼어요. 옆의 빨간 우체통으로 편지도 보낼 수 있어요. 우편번호는 40240이에요!' },
+  { place: '동도 독도경비대 옆', title: '한국령 각석문과 우체통', t: [216, null, 16], yo: -1, d: 40, yaw: yawFrom(-0.1, 0.995), pitch: -0.7, see: 'inscr',
+    text: '계단길을 다 올라 경비대 숙소에 닿으면 바위에 새긴 韓國領(한국령) 글자가 보여요. 1954년 독도의용수비대가 한국 땅이라는 뜻으로 새겼어요. 경비대 앞 빨간 우체통으로 편지도 보낼 수 있어요. 우편번호는 40240이에요!' },
   { place: '동도 가운데', title: '신비한 천장굴', t: [102, 2, 68], d: 150, yaw: yawFrom(0.25, 1), pitch: -1.2, see: 'area:cheonjang',
     text: '동도 한가운데가 움푹 꺼져서 바닷물이 들어와 있어요. 이곳이 천장굴이에요. 화산섬이 파도에 깎이고 무너지면서 생긴 신기한 지형이에요.' },
   { place: '동도 동쪽 바다', title: '독립문바위', t: [339, 12, 93], d: 85, yaw: yawFrom(0.3, 0.95), pitch: -0.18, see: 'gate',
     text: '가운데가 문처럼 뻥 뚫린 독립문바위예요! 파도가 아주 오랜 세월 동안 바위의 약한 부분을 깎아서 구멍이 생겼어요. 이런 바위를 해식아치라고 해요.' },
   { place: '동도와 서도 사이', title: '촛대바위', t: [-99, 18, 91], d: 95, yaw: yawFrom(0.2, 1), pitch: -0.2, see: 'candle',
     text: '동도와 서도 사이에 우뚝 선 촛대바위예요. 장군처럼 늠름해 보여서 장군바위라고도 불러요. 파도가 둘레를 깎고 단단한 부분만 기둥처럼 남았어요.' },
-  { place: '서도 동쪽 바닷가', title: '주민숙소', t: [-121, null, 47], yo: 7, d: 58, yaw: yawFrom(1, 0.2), pitch: -0.2, see: 'house',
-    text: '서도 바닷가의 이 건물은 주민숙소예요. 독도에도 주소를 두고 사는 주민이 있어요. 주소는 경상북도 울릉군 울릉읍 독도리예요.' },
+  { place: '서도 동쪽 바닷가', title: '주민숙소', t: [-126, null, 47], yo: 8, d: 62, yaw: yawFrom(1, 0.25), pitch: -0.18, see: 'house',
+    text: '동도 선착장 맞은편, 서도 절벽 아래에 붙어 있는 4층 건물이 주민숙소예요. 독도에도 주소를 두고 사는 주민이 있어요. 주소는 경상북도 울릉군 울릉읍 독도리예요. 숙소 뒤로는 물골까지 이어지는 998계단이 있어요.' },
   { place: '서도 북쪽', title: '서도와 탕건봉', t: [-232, 70, -170], d: 290, yaw: yawFrom(0.25, -1), pitch: -0.3, see: 'tanggeon',
     text: '서도는 높이 약 168.5m로 동도보다 높고 가팔라요. 북쪽에 솟은 탕건봉은 옛 선비들이 갓 아래에 쓰던 모자, 탕건을 닮았어요.' },
   { place: '서도 서쪽 바다', title: '코끼리바위', t: [-359, 14, 51], d: 88, yaw: yawFrom(-0.52, 0.86), pitch: -0.18, see: 'elephant',
@@ -59,14 +61,44 @@ const TOUR = {
   follow(dt) {
     const s = this.stops[this.i]; if (!s || !s.kind || !this.arrived) return;
     const e = this.target; if (!e || e.hidden) return;
+    if(this.subject){
+      if(KINDS[e.kind].beh==='patch')return;
+      const found=natureView(e,this.subject.index,true);
+      if(found){
+        const fast = ['fly','school','swim'].includes(KINDS[e.kind].beh);
+        if(fast)OBS.t=found.c;
+        if(KINDS[e.kind].beh==='fly'){
+          const yaw=Math.atan2(-found.dir[0],found.dir[2]);
+          if(!INPUT.ptrs.size)OBS.yaw+=Math.atan2(Math.sin(yaw-this.subject.yaw),Math.cos(yaw-this.subject.yaw));
+          this.subject.yaw=yaw;
+        }
+        return;
+      }
+    }
     const fc = elemFocus(e, R.time); OBS.t = V3.lerp(OBS.t, fc.c, Math.min(1, dt * 1.2));
   },
   open() { this.build(); document.body.classList.add('touring'); this.go(this.i, true); },
   close() { this.fly = null; R.speedFx = 0; clearTimeout(this.autoT); clearInterval(this.typing); this.typing = null; if (window.speechSynthesis) speechSynthesis.cancel(); document.body.classList.remove('touring', 'tour-flying'); },
   pose(s) {
+    this.subject=null;
     if (s.kind) {
-      const list = SCN.elems.filter(e => e.kind === s.kind && !e.hidden), c = R.cam.pos;
+      const list = SCN.elems.filter(e => e.kind === s.kind && !e.hidden && (KINDS[e.kind].beh!=='patch'||e.sub.length)), c = R.cam.pos;
       const e = s.pick === 'near' ? list.sort((a, b) => Math.hypot(a.x - c[0], a.z - c[2]) - Math.hypot(b.x - c[0], b.z - c[2]))[0] : list[s.pick || 0] || list[0];
+      if(s.kind==='gullsit'){
+        const site=gullPanorama(list);
+        if(site){
+          this.target=site.e;this.subject=site.view;
+          const f=site.view;
+          return {t:f.c,d:f.d,yaw:Math.atan2(-f.dir[0],f.dir[2]),pitch:-f.elev};
+        }
+      }
+      if(this.course==='life' && SUBJECT[s.kind]){
+        for(const specimen of list){
+          const f=natureView(specimen,undefined,true);if(!f)continue;
+          this.target=specimen;this.subject=f;
+          return {t:f.c,d:f.d,yaw:Math.atan2(-f.dir[0],f.dir[2]),pitch:-f.elev};
+        }
+      }
       this.target = e;
       if (e) {
         const fc = elemFocus(e, R.time), under = fc.c[1] < -0.5, air = fc.c[1] > 8 && KINDS[s.kind].beh === 'fly';
@@ -76,6 +108,7 @@ const TOUR = {
       }
     }
     this.target = null;
+    if(!s.t)return PRESETS.all;
     const y = s.t[1] === null ? TER.heightAt(s.t[0], s.t[2]) + (s.yo || 0) : s.t[1]; return { t: [s.t[0], y, s.t[2]], d: s.d, yaw: s.yaw, pitch: s.pitch };
   },
   go(i, first) {
@@ -84,8 +117,9 @@ const TOUR = {
     const s = this.stops[i], P = this.pose(s), c = R.cam; camBasis();
     const cp = Math.cos(P.pitch), fwd = [Math.sin(P.yaw) * cp, Math.sin(P.pitch), -Math.cos(P.yaw) * cp];
     const P1 = V3.sub(P.t, V3.mul(fwd, P.d)), P0 = c.pos.slice(), dist = V3.dist(P0, P1);
+    if(this.subject && this.target.kind==='gullsit')clearOfSea(P1,this.target.sub[this.subject.index]);
     const T0 = V3.add(P0, V3.mul(c.fwd, Math.min(OBS.d || 60, dist * 0.5 + 20)));
-    this.fly = { P0, P1, T0, T1: P.t, P, k: 0, dur: clamp(1.5 + dist / 360, 1.7, 4.2), H: clamp(dist * 0.3, 10, 240), fov0: c.fov, under: P.t[1] < -0.5, prevY: P0[1] };
+    this.fly = { P0, P1, T0, T1: P.t, P, k: 0, dur: clamp(1.5 + dist / 360, 1.7, 4.2), H: clamp(dist * 0.3, 10, 240), fov0: c.fov, under: !isDrySubject(this.target) && P.t[1] < -0.5, prevY: P0[1] };
     document.body.classList.add('tour-flying'); $('#tourBubble').classList.remove('show'); $('#tourGuide').className = 'fly';
     $('#tourStep').textContent = `${i + 1} / ${this.stops.length}`;
     $$('#tourDots button').forEach((b, k) => { b.classList.toggle('on', k === i); b.classList.toggle('done', k < i); });
@@ -95,12 +129,24 @@ const TOUR = {
   update(dt) {
     const F = this.fly, c = R.cam; F.k = Math.min(1, F.k + dt / F.dur);
     const k = F.k, e = k < .5 ? 4 * k ** 3 : 1 - Math.pow(-2 * k + 2, 3) / 2, u = 1 - e;
+    if(this.subject){
+      const f=natureView(this.target,this.subject.index,true);
+      if(f){
+        let offset=V3.sub(F.P1,F.T1);
+        if(KINDS[this.target.kind].beh==='fly'){
+          F.P.yaw=this.subject.yaw=Math.atan2(-f.dir[0],f.dir[2]);
+          offset=V3.mul([f.dir[0]*Math.cos(f.elev),Math.sin(f.elev),f.dir[2]*Math.cos(f.elev)],F.P.d);
+        }
+        F.P.t=F.T1=f.c;F.P1=V3.add(f.c,offset);
+      }
+    }
     const C1 = V3.add(F.P0, [0, F.H, 0]), C2 = V3.add(F.P1, [0, F.H * (F.under ? 0.3 : 0.55), 0]);
     const p = [0, 1, 2].map(j => u * u * u * F.P0[j] + 3 * u * u * e * C1[j] + 3 * u * e * e * C2[j] + e * e * e * F.P1[j]);
-    const floor = TER.heightAt(p[0], p[2]) + (F.under && k > 0.7 ? 1.2 : 5); if (p[1] < floor && !(F.under && k > 0.85)) p[1] = floor;
+    const floor = TER.heightAt(p[0],p[2]) + (this.subject&&k>.7?Math.min(.45,F.P.d*.16):F.under&&k>.7?1.2:5); if (p[1] < floor && !(F.under && k > 0.85)) p[1] = floor;
+    if(isDrySubject(this.target)&&(F.P0[1]>0||k>.5))clearOfSea(p);
     const look = V3.sub(V3.lerp(F.T0, F.T1, smooth(0.1, 0.8, k)), p);
     c.pos = p; c.yaw = Math.atan2(look[0], -look[2]); c.pitch = Math.atan2(look[1], Math.hypot(look[0], look[2]));
-    c.fov = (55 + Math.sin(k * Math.PI) * 16) * Math.PI / 180; c.near = 0.15;
+    c.fov = (55 + Math.sin(k * Math.PI) * 16) * Math.PI / 180; c.near = this.subject?.035:.15; if(this.subject)c.pitch-=.119*smooth(.8,1,k);
     R.speedFx = Math.sin(k * Math.PI) * 0.85;
     if ((F.prevY > 0) !== (p[1] > 0) && Math.abs(p[1]) < 6) FX.splash(p[0], p[2], 1.2, true);
     F.prevY = p[1];
@@ -166,7 +212,7 @@ const TOUR = {
 /* ---------- 생물·자원 코스: every living resource and the undersea resources ---------- */
 const josa = w => { const c = w.charCodeAt(w.length - 1); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? '이에요' : '예요'; };
 const LIFE_ORDER = [
-  ['gull', '독도 하늘', '하늘을 올려다보세요! '], ['gullsit', '동도 절벽', '절벽 위에도 괭이갈매기가 잔뜩 앉아 있어요. '], ['petrel', '서도 하늘', '제비처럼 날쌘 새가 보이나요? '], ['egret', '선착장', '선착장 근처에 하얀 새가 쉬고 있어요. '],
+  ['gull', '독도 하늘', '하늘을 올려다보세요! '], ['gullsit', '동도 절벽', '절벽 위에도 괭이갈매기가 잔뜩 앉아 있어요. '], ['petrel', '서도 하늘', '제비처럼 날쌘 새가 보이나요? '], ['egret', '동도 선착장', '선착장 근처에 하얀 새가 쉬고 있어요. '],
   ['aster', '바닷가 절벽', '바위틈의 보랏빛 꽃을 보세요. '], ['sedum', '햇볕 드는 바위틈', '노란 별 모양 꽃이 피었어요. '], ['euonymus', '동도 절벽', '절벽에 푸른 나무 한 그루가 보이죠? '],
   ['damsel', '바닷속', '이제 바닷속 친구들을 만나 봐요! '], ['bluedam', '동도 남쪽 바다', '파랗게 빛나는 물고기 떼예요. '], ['hump', '바위 굴 근처', '이마가 볼록한 큰 물고기가 지나가요. '], ['stone', '바위 많은 바다', '줄무늬 옷을 입은 물고기예요. '],
   ['squid', '독도 바다', '다리가 많은 친구가 헤엄쳐요. '], ['jelly', '바닷물 위쪽', '둥실둥실 떠다니는 친구도 있어요. '], ['shrimp', '깊은 바다 밑', '빨간 새우들이 모여 있어요. '],
@@ -178,7 +224,7 @@ function lifeStops() {
   const out = [{ place: '독도 바다', title: '생물·자원 코스', t: [60, 20, 150], d: 320, yaw: yawFrom(0.2, 1), pitch: -0.3,
     text: '이번에는 독도에 사는 생물과 바다의 자원을 하나하나 소개할게요. 새, 식물, 물고기, 바다 생물, 그리고 바다 밑 지하자원까지! ▶ 버튼을 눌러 출발해요.' }];
   for (const [kind, place, lead] of LIFE_ORDER) {
-    const k = KINDS[kind]; if (!k || !SCN.elems.some(e => e.kind === kind && !e.hidden)) continue;
+    const k = KINDS[kind]; if (!k || !SCN.elems.some(e => e.kind === kind && !e.hidden && (k.beh!=='patch'||e.sub.length))) continue;
     const nm = k.name.replace(/ \(.*\)/, '');
     const body = kind === 'sealion' ? `${k.desc} ${k.fact} 우리 바다 생물을 아끼는 마음을 잊지 말아 주세요.` : `이 친구는 ${nm}${josa(nm)}. ${k.desc} ${k.fact}`;
     out.push({ kind, pick: 'near', place, title: k.name, see: kind, text: lead + (kind === 'hydrate' ? `${k.desc} ${k.fact}` : body) });
