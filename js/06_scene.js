@@ -207,7 +207,11 @@ function elemInstances(e, T, out) {
       let x = cx + ch * lx + sh * lz, z = cz - sh * lx + ch * lz, y = cy + ly + Math.sin(t * 1.1 + s.ph) * 0.2;
       const g = groundY(x, z), fade = smooth(-1.0, -2.8, g); if (fade < 0.02) continue; // never above the island
       y = Math.min(Math.max(y, g + 0.8), -0.9);
+<<<<<<< HEAD
       out(x, y, z, s.s * e.s * fade, yaw + Math.sin(t * .86 + s.ph) * .134, Math.sin(t * 1.1 + s.ph + 1.57) * .091, Math.sin(t*.86+s.ph)*.097, s.ph);
+=======
+      out(x, y, z, s.s * e.s * fade, yaw + Math.sin(t * 1.3 + s.ph) * 0.18, Math.sin(t * 0.9 + s.ph) * 0.08, 0, s.ph);
+>>>>>>> 8293c560959d15beb5dda53a41fd7f18c72ce149
     }
     return;
   }
@@ -220,7 +224,11 @@ function elemInstances(e, T, out) {
       // instead of being pushed up onto the rocks (해파리가 섬 위로 떠오르던 문제)
       const g = groundY(x, z), fade = smooth(-1.4, -3.6, g); if (fade < 0.02) continue;
       const y = Math.min(Math.max(e.y + s.oy * 2 + Math.sin(a * 0.7) * 1.5, g + 1.2), -1.2);
+<<<<<<< HEAD
       out(x, y, z, s.s * e.s * fade, Math.atan2(-dz, dx), Math.cos(a*.7)*.11, Math.sin(a*1.3)*.10, s.ph);
+=======
+      out(x, y, z, s.s * e.s * fade, Math.atan2(-dz, dx), Math.sin(a * 0.7) * 0.1, 0, s.ph);
+>>>>>>> 8293c560959d15beb5dda53a41fd7f18c72ce149
     }
     return;
   }
@@ -249,7 +257,10 @@ function sceneUpdateInstances(T) {
   }
   const add = (kind, x, y, z, s, yaw, pitch, roll, ph) => (bufs[kind] || (bufs[kind] = [])).push(x, y, z, s, yaw, pitch, roll, ph, 0, 0, 0, 1);
   AMBIENT.instances(T, add);
+<<<<<<< HEAD
   updateBackdrop();
+=======
+>>>>>>> 8293c560959d15beb5dda53a41fd7f18c72ce149
   cablecarInstance(T, add);
   if (typeof GAME !== 'undefined' && GAME.on) GAME.instances(T, add);
   for (const [id, m] of Object.entries(SCN.meshes)) {
